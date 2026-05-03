@@ -1,0 +1,216 @@
+```html
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Elite Football System PRO</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+body{background:#020617;color:white;font-family:Arial;padding:10px;}
+.card{background:#0f172a;padding:15px;border-radius:15px;margin-bottom:15px;}
+h2{color:#22c55e;}
+.simple{border-left:4px solid #22c55e;padding:5px;}
+.pro{border-left:4px solid #facc15;padding:5px;}
+button{background:#22c55e;border:none;padding:10px;border-radius:10px;}
+.hidden{display:none;}
+</style>
+</head>
+
+<body>
+
+<h1>⚽ Elite Football System</h1>
+
+<div id="login" class="card">
+<h2>Login</h2>
+<input id="user"><br>
+<input id="pass" type="password"><br>
+<button onclick="login()">Entrar</button>
+</div>
+
+<div id="app" class="hidden">
+
+<!-- CALENDARIO -->
+<div class="card">
+<h2>📅 Día automático</h2>
+<p id="dia"></p>
+</div>
+
+<!-- DÍA 1 -->
+<div class="card">
+<h2>🔥 Día 1 – Ball Mastery Completo</h2>
+
+<b>Inside–Outside</b>
+<div class="simple">Toques dentro → fuera</div>
+<div class="pro">200+ reps, ritmo alto, cabeza arriba</div>
+
+<b>Sole Rolls + Inside</b>
+<div class="simple">Planta → inside</div>
+<div class="pro">Combinación continua sin parar</div>
+
+<b>Bicicleta + salida</b>
+<div class="simple">Amague</div>
+<div class="pro">Engaño + sprint inmediato</div>
+
+<b>Combinación (de tus hojas)</b>
+<div class="simple">inside → roll → outside</div>
+<div class="pro">Sin parar + cambio dirección + explosión</div>
+
+</div>
+
+<!-- DÍA 2 -->
+<div class="card">
+<h2>⚡ Día 2 – Pase + Visión</h2>
+
+<b>Pared + control orientado</b>
+<div class="simple">Pase → regreso</div>
+<div class="pro">Control hacia espacio + siguiente acción rápida</div>
+
+<b>Visión (tu ejercicio)</b>
+<div class="simple">Lanza pelota + control</div>
+<div class="pro">Decidir antes de recibir</div>
+
+<b>Coordinación balón + mano</b>
+<div class="simple">Una mano + balón</div>
+<div class="pro">Sin perder control ni ritmo</div>
+
+</div>
+
+<!-- DÍA 3 -->
+<div class="card">
+<h2>🎯 Día 3 – Regate + Velocidad</h2>
+
+<b>1v1 simulado</b>
+<div class="simple">Finta → avanzar</div>
+<div class="pro">Engaño real + cambio ritmo + proteger balón</div>
+
+<b>Zigzag + sprint</b>
+<div class="simple">Conos → correr</div>
+<div class="pro">Último toque largo + sprint máximo</div>
+
+<b>Stepping</b>
+<div class="simple">Lento → rápido</div>
+<div class="pro">Explosividad máxima</div>
+
+</div>
+
+<!-- DÍA 4 -->
+<div class="card">
+<h2>🔥 Día 4 – Coordinación + Resistencia</h2>
+
+<b>Saltos en cruz</b>
+<div class="simple">Brincar puntos</div>
+<div class="pro">Velocidad + precisión</div>
+
+<b>Conos lateral + frontal</b>
+<div class="simple">Movimiento básico</div>
+<div class="pro">Reacción + cambio dirección</div>
+
+<b>HIIT</b>
+<div class="simple">30s correr</div>
+<div class="pro">Sprint máximo 30s x10</div>
+
+</div>
+
+<!-- DÍA 5 -->
+<div class="card">
+<h2>🏆 Día 5 – Juego Real</h2>
+
+<div class="simple">Control → pase</div>
+<div class="pro">Control → decisión → ejecución en menos de 2s</div>
+
+<p>⚽ Volante: recibir perfilado + centro rápido</p>
+
+</div>
+
+<!-- CONFIANZA -->
+<div class="card">
+<h2>🧠 Confianza</h2>
+<p>Visualiza jugadas</p>
+<p>"Decido rápido y ejecuto"</p>
+</div>
+
+<!-- RECUPERACION -->
+<div class="card">
+<h2>🧊 Recuperación</h2>
+<p>Cuádriceps, isquios, gemelos 30s</p>
+</div>
+
+<!-- RANKING -->
+<div class="card">
+<h2>🏆 Ranking</h2>
+<p id="puntos">0</p>
+<button onclick="sumar()">Entreno +10</button>
+</div>
+
+<!-- ANALISIS -->
+<div class="card">
+<h2>🧠 Análisis</h2>
+<select id="error">
+<option value="control">Pierdo balón</option>
+<option value="decision">Dudo</option>
+<option value="fisico">Me canso</option>
+</select>
+<button onclick="analizar()">Analizar</button>
+<p id="res"></p>
+</div>
+
+<!-- PROGRESO -->
+<div class="card">
+<h2>📊 Progreso</h2>
+<canvas id="chart"></canvas>
+</div>
+
+</div>
+
+<script>
+let puntos=localStorage.getItem("puntos")||0;
+let prog=JSON.parse(localStorage.getItem("prog"))||[5,10,15];
+
+function login(){
+localStorage.setItem("user","ok");
+document.getElementById("login").classList.add("hidden");
+document.getElementById("app").classList.remove("hidden");
+init();
+}
+
+if(localStorage.getItem("user")){
+document.getElementById("login").classList.add("hidden");
+document.getElementById("app").classList.remove("hidden");
+init();
+}
+
+function init(){
+document.getElementById("puntos").innerText=puntos;
+let dias=["Ball Mastery","Pase","Regate","Resistencia","Partido"];
+let d=new Date().getDay();
+document.getElementById("dia").innerText=dias[d%5];
+
+new Chart(document.getElementById("chart"),{
+type:"line",
+data:{labels:prog.map((_,i)=>i+1),datasets:[{data:prog}]}
+});
+}
+
+function sumar(){
+puntos=parseInt(puntos)+10;
+prog.push(puntos);
+localStorage.setItem("puntos",puntos);
+localStorage.setItem("prog",JSON.stringify(prog));
+location.reload();
+}
+
+function analizar(){
+let v=document.getElementById("error").value;
+let r="";
+if(v==="control") r="Más ball mastery";
+if(v==="decision") r="Decide más rápido";
+if(v==="fisico") r="Más HIIT";
+document.getElementById("res").innerText=r;
+}
+</script>
+
+</body>
+</html>
+```
